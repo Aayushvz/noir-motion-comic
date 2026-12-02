@@ -1,0 +1,33 @@
+{
+  "_about": "Every reusable visual asset the engine can draw. Add an entry whenever you add a prop/rig/environment/layout/transition (central, never project-only). 'quality' 1-5 is the last QA verdict at 100% zoom; anything < 4 is on the upgrade list. 'used_in' lists story folders.",
+  "characters": {
+    "clerk_bust": {"file": "engine/props.py", "desc": "Walter Crane, night clerk: profile silhouette, slick hair, round glasses glint, vest", "pivots": ["neck(head_turn)", "breath"], "quality": 3, "todo": "facial planes for extreme close-ups; ear; collar detail; receiver arm rebuild", "used_in": ["room-409/part-1"]},
+    "guest": {"file": "engine/props.py", "desc": "the stranger: wide-brim fedora, long coat, collar up; never a face; can skew/stretch into a cast shadow", "pivots": ["coat sway"], "quality": 3, "todo": "arms/hands rig, walk cycle, smoke from a cigarette", "used_in": ["room-409/part-1"]},
+    "hand": {"file": "engine/props.py", "desc": "gripping hand, back toward camera", "quality": 2, "todo": "rebuild: knuckles, finger joints, nails, cuff; poses: grip, point, reach, flat", "used_in": ["room-409/part-1"]}
+  },
+  "props": {
+    "desk_phone": {"quality": 3, "desc": "1940s cradle phone, dial with finger holes, ringing rattle, lift"},
+    "receiver_shape": {"quality": 3},
+    "wall_clock": {"quality": 4, "desc": "face, ticks, hands, ticking second hand in accent, hatched half-shadow"},
+    "key": {"quality": 3, "desc": "hotel key + oval number tag (accent option)"},
+    "key_wall": {"quality": 3, "todo": "keys sometimes hidden by tags; better pigeonhole depth"},
+    "desk_lamp": {"quality": 3, "desc": "banker's lamp with halftoned light cone"},
+    "ledger": {"quality": 3, "desc": "open guest book, ruled lines, scribbles, last-line callback"},
+    "switchboard": {"quality": 4, "desc": "PBX panel, labels, jacks, flickering accent lamp"},
+    "elevator_dial": {"quality": 4},
+    "doors": {"quality": 3, "desc": "sliding elevator doors + floor light spill"},
+    "neon_sign": {"quality": 4, "desc": "vertical blade sign, dead + flickering letters"},
+    "street_lamp": {"quality": 3},
+    "window_blinds": {"quality": 4}
+  },
+  "environments": {
+    "corridor": {"quality": 4, "desc": "one-point hotel corridor, 4 parallax layers, light under the end door"},
+    "facade": {"quality": 3, "desc": "night hotel exterior, skyline, lit windows with blinds"},
+    "stairs": {"quality": 3, "desc": "stairwell + banister, wall for cast shadows"},
+    "lobby_wall": {"file": "noir-room-409/story.py (promote to props.py)", "quality": 3}
+  },
+  "layouts": {"full": 4, "stack2": 4, "stack3": 4, "diagonal": 4, "inset": 4, "burst": 3},
+  "transitions": {"cut": 5, "whip": 4, "tear": 3, "shatter": 3, "ink": 4},
+  "fx": {"rain": 4, "motes": 4, "blinds_light": 5, "rim": 3, "glow": 4, "spatter": 3, "impact_fx": 4, "sfx_lettering": 4, "caption_box": 3},
+  "wishlist": ["smoke/cigarette curl", "car with headlight sweep", "fire escape + brick alley", "revolver (prop only)", "typewriter", "detective office door with lettered glass", "train window", "harbor fog + pier lamps", "searchlight", "rain on window with drips", "puddle reflections", "walk cycle in silhouette", "lip-sync-free talking: smoke/breath puffs", "16:9 layout set"]
+}

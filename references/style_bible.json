@@ -1,0 +1,184 @@
+{
+  "name": "Noir Motion Comic",
+  "version": "1.0 (2026-12-02)",
+  "derived_from": "Study notes in references/study_notes.md: film-noir low-key lighting (8:1+ ratio, single hard key), expressionist shadow shapes, brush-inked crime comics (spotted blacks, feathering, thick shadow-side contours), letterpress/offset halftone (45 deg screen, 55-85 lpi equivalent). Principles only; no artwork copied.",
+  "frame": {
+    "w": 1080,
+    "h": 1920,
+    "render_scale": 2.0,
+    "fps": 30,
+    "safe": {
+      "x0": 60,
+      "x1": 1020,
+      "y0": 250,
+      "y1": 1470
+    }
+  },
+  "palette": {
+    "ink": "#0A0A0C",
+    "true_black": "#000000",
+    "paper": "#F1EDE4",
+    "accents": {
+      "blood": "#B3121B",
+      "amber": "#D9A21B",
+      "teal": "#1E6F78"
+    },
+    "accent_max_frame_fraction": 0.08,
+    "paper_tint_opacity": 0.08
+  },
+  "line": {
+    "hero_frac_of_h": 0.0065,
+    "secondary_frac_of_h": 0.0032,
+    "hatch_frac_of_h": 0.0012,
+    "shadow_side_boost": 1.6,
+    "end_taper_min": 0.25,
+    "edge_noise_px_at_1080": 0.9,
+    "boil_fps": 12,
+    "boil_amp_px_at_1080": 0.7,
+    "ink_pool_at_joins": true,
+    "spatter_per_shot": [
+      0,
+      6
+    ],
+    "hatch_angle_deg": 45,
+    "crosshatch_angle_deg": 135,
+    "hatch_spacing_px_at_1080": 7
+  },
+  "halftone": {
+    "shape": "round",
+    "angle_deg": 45,
+    "pitch_fg_px_at_1080": 9,
+    "pitch_bg_px_at_1080": 12,
+    "solid_black_below_tone": 0.07,
+    "paper_above_tone": 0.96,
+    "edge_aa_px": 0.9
+  },
+  "texture": {
+    "grain_strength": 0.1,
+    "grain_fps": 0,
+    "fibre_strength": 0.05,
+    "misregistration_px_at_1080": [
+      2,
+      1
+    ],
+    "dust_per_frame": [
+      0,
+      3
+    ],
+    "scratch_chance": 0.04,
+    "vignette_corner_darken": 0.2,
+    "grain_note": "static paper grain (real paper does not move). Animated per-pixel grain tripled file size (149 MB vs 48 MB per 66 s); the line boil supplies the hand-made life."
+  },
+  "lighting": {
+    "keys_per_shot": 1,
+    "black_fraction_target": [
+      0.4,
+      0.6
+    ],
+    "rim_light": "one edge only",
+    "beam_opacity": 0.35,
+    "dust_motes": [
+      18,
+      40
+    ]
+  },
+  "panels": {
+    "gutter_px": 20,
+    "border_px": 7,
+    "corner_cut_px": [
+      3,
+      9
+    ],
+    "templates": [
+      "full",
+      "stack2",
+      "stack3",
+      "diagonal",
+      "inset",
+      "burst"
+    ],
+    "no_repeat": true
+  },
+  "camera": {
+    "push_scale": [
+      0.03,
+      0.06
+    ],
+    "ease": "cubic-in-out",
+    "parallax": {
+      "far": 0.2,
+      "mid": 0.5,
+      "subject": 1.0,
+      "fg": 1.4
+    },
+    "impact": {
+      "flash_frames": [
+        2,
+        4
+      ],
+      "punch_scale": [
+        0.04,
+        0.08
+      ],
+      "shake_px": [
+        6,
+        10
+      ],
+      "shake_decay_frames": [
+        8,
+        12
+      ]
+    },
+    "shot_len_s": [
+      1.5,
+      3.5
+    ],
+    "max_static_s": 2.0,
+    "motion_blur_subframes": 4
+  },
+  "sfx_lettering": {
+    "font": "Bangers",
+    "rotate_deg": [
+      3,
+      12
+    ],
+    "outline_px": 10,
+    "pop_overshoot": 0.08,
+    "pop_frames": 6
+  },
+  "subtitles": {
+    "font": "Anton",
+    "size_px": 70,
+    "tracking": -1,
+    "outline_px": 6,
+    "shadow_px": [
+      5,
+      6
+    ],
+    "lines_max": 2,
+    "words_visible": [
+      3,
+      6
+    ],
+    "center_y": 1300,
+    "band": [
+      1150,
+      1400
+    ],
+    "active_word": "accent"
+  },
+  "encode": {
+    "codec": "libx264",
+    "crf": 18,
+    "preset": "slow",
+    "pix_fmt": "yuv420p",
+    "colorspace": "bt709",
+    "faststart": true,
+    "audio": "aac 256k",
+    "lufs": -14,
+    "true_peak": -1,
+    "maxrate": "7M",
+    "bufsize": "14M",
+    "target_mb_per_min": "45-55"
+  }
+}

@@ -1,0 +1,17 @@
+# LEARNINGS: the skill's long-term memory
+
+Read this before every story. After every feedback round, add the lesson here as a short rule with the date and
+the story it came from, then change the code, bible or registry so the lesson is applied automatically. A rule
+that lives only here is not finished. Newest at the top.
+
+## 2026-12-02 · room-409 part 1 (demo)
+- File size: animated per-pixel paper grain tripled the bitrate (149 MB vs 48 MB per 66 s). Grain is now static,
+  and the encode is CRF 18 slow with maxrate 7M. Target: ≤ 60 MB per video.
+- Light must be halftoned (printed as dots). Smooth additive light looked digital and washed out black props.
+- Solid shapes occlude light painted behind them. Draw glows first, then the subject.
+- Keep focal points above y about 1100. Captions own the 1150-1400 band.
+- Close-ups expose crude rigs: hands, the clerk's face planes and key tags need more refinement (registry
+  quality < 4).
+- Thumbnail headline must match the frame (thumb 2 asked about a name while showing the date).
+- User liked the overall look ("it looks good"). Wants: deeper references, refined animation of keys and people,
+  catchier hooks, 3-4 part stories, good music, ≤ 60 MB files, outputs in Desktop/Noir Animation.

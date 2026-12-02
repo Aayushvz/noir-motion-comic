@@ -1,0 +1,11 @@
+{
+  "_about": "Audio library for the noir channel. Every entry MUST have license + usage filled. usage: 'bake' = mixed into the MP4 (only for tracks we hold a licence for: our own synth beds, purchased/subscription library tracks with a valid licence, CC0/CC-BY with credit), 'platform' = add in-app on Instagram/YouTube from their licensed music picker at upload time (this is how trending/commercial songs are used legally - the platform holds the licence; a credit line alone does NOT give permission to bake a commercial song into the file). trend_window: now | 1-month | rising | evergreen.",
+  "fields": ["id", "title", "artist", "source_url", "license", "usage", "credit_line", "mood", "bpm", "key", "trend_window", "platforms", "noted_on", "notes"],
+  "beds": [
+    {"id": "synth-rain", "title": "rain bed (synthesized pink noise)", "artist": "engine", "license": "own", "usage": "bake", "mood": "rain, night", "notes": "scripts/mix.py"},
+    {"id": "synth-drone-a", "title": "A1/E2 low drone", "artist": "engine", "license": "own", "usage": "bake", "mood": "dread"},
+    {"id": "mystery-musicbox", "title": "mystery-musicbox", "artist": "reel-core library", "license": "see reel-core/library/music/manifest.json", "usage": "bake", "mood": "eerie, calm, night", "bpm": 70, "key": "A minor"}
+  ],
+  "trending": [],
+  "research_protocol": "Each new story (and at least monthly): search what is trending in Reels/Shorts for noir, mystery, true-crime, horror-story and storytime niches (now, 1 month ago, rising). Record title/artist/trend_window/platforms/date. Mark usage='platform' unless a licence for baking is confirmed and recorded. Put the chosen platform track + timestamp to start from in post.md so the user can add it in-app in 10 seconds."
+}
