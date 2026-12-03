@@ -206,6 +206,94 @@ def static_tension():
     return (n + hp(crack, 1500) * .6) * env(len(n), 1, 1)
 
 
+# ---- smoky club: tenor sax lick + upright bass + brushes (Six Chambers P2 "The Blue Orchid")
+LICK = [(57, .32), (60, .28), (62, .22), (63, .14), (64, .62), (62, .24), (60, .26), (57, .9),   # A3 C4 D4 Eb4~E4 D4 C4 A3
+        (55, .3), (57, .28), (60, .34), (64, .5), (63, .18), (62, .28), (60, .3), (57, 1.4)]
+
+
+def _hz(m):
+    return 440 * 2 ** ((m - 69) / 12)
+
+
+def tenor_sax(notes=LICK, glide=.045):
+    """additive tenor sax: reedy harmonics with a ~1.2 kHz formant, breath noise, delayed vibrato, legato glides."""
+    d = sum(n for _, n in notes) + .3
+    tt = t_(d)
+    f = np.zeros(len(tt)); a = np.zeros(len(tt)); vib = np.zeros(len(tt))
+    pos = 0.0
+    prev = _hz(notes[0][0])
+    for m, nd in notes:
+        s, e = int(pos * SR), int((pos + nd) * SR)
+        hz = _hz(m)
+        k = np.arange(e - s) / SR
+        g = np.clip(k / glide, 0, 1)
+        f[s:e] = prev + (hz - prev) * (g * g * (3 - 2 * g))
+        a[s:e] = np.clip(k / .035, 0, 1) * (1 - .25 * np.clip((k - nd + .08) / .08, 0, 1)) * (.85 + .15 * (m % 3 == 0))
+        vib[s:e] = np.clip((k - .22) / .2, 0, 1)
+        prev = hz
+        pos += nd
+    a[int(pos * SR):] = 0
+    f[f == 0] = prev
+    f = f * (1 + .006 * vib * np.sin(2 * np.pi * 5.2 * tt))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = np.zeros(len(tt))
+    for h in range(1, 24):
+        fh = f * h
+        form = np.exp(-((fh - 1200) / 900) ** 2) * 1.6 + np.exp(-((fh - 2600) / 700) ** 2) * .6 + 1 / h ** .8
+        x += np.where(fh < 9000, form, 0) * np.sin(h * ph + .3 * h) * (.75 if h % 2 == 0 else 1.0)
+    x = np.tanh(1.6 * x / (np.max(np.abs(x)) + 1e-9))                       # reed bite
+    breath = bp(R.normal(0, 1, len(tt)), 900, 4200) * .12 * (1 + 2 * np.abs(np.gradient(a)) * SR / 40)
+    a = lp(a, 30)
+    return (x + breath) * a
+
+
+def upright_bass(d, bpm=92, notes=(33, 36, 40, 43, 45, 43, 40, 36, 33, 35, 36, 40)):
+    out = np.zeros(int(d * SR)); step = 60 / bpm
+    for i in range(int(d / step)):
+        m = notes[i % len(notes)]; s = int(i * step * SR)
+        k = t_(min(step * 1.1, d - i * step))
+        p = (np.sin(2 * np.pi * _hz(m) * k) + .5 * np.sin(4 * np.pi * _hz(m) * k) + .2 * np.sin(6 * np.pi * _hz(m) * k)) * np.exp(-k * 4.5)
+        p[:120] *= np.linspace(0, 1, 120)
+        out[s:s + len(p)] += p[:len(out) - s]
+    return lp(out, 900)
+
+
+def brushes(d, bpm=92):
+    out = np.zeros(int(d * SR)); step = 60 / bpm
+    for i in range(int(d / step) * 2):
+        s = int(i * step / 2 * SR); n = int((.22 if i % 2 == 0 else .1) * SR)
+        sw = bp(R.normal(0, 1, n), 2500, 9000) * np.sin(np.linspace(0, np.pi, n)) * (.5 if i % 2 == 0 else .25)
+        out[s:s + n] += sw[:len(out) - s]
+    return out
+
+
+def tape_warp(x, stop_s, ramp=.38):
+    """tape stop baked in: playback rate eases 1 -> 0 over `ramp` s ending at stop_s, then silence."""
+    s0 = int((stop_s - ramp) * SR)
+    rate = np.ones(int(stop_s * SR))
+    r = np.linspace(1, 0, len(rate) - s0) ** 1.6
+    rate[s0:] = r
+    pos = np.cumsum(rate) - 1
+    y = np.interp(pos, np.arange(len(x)), x)
+    y[-int(.04 * SR):] *= np.linspace(1, 0, int(.04 * SR))
+    return y
+
+
+def club_combo(stop=None):
+    sax = tenor_sax()
+    d = len(sax) / SR
+    mixd = verb(sax * .9, tail=1.6, mix=.22, seed=4)
+    n = len(mixd)
+    bed = np.zeros(n)
+    b = upright_bass(d) * .28; br = brushes(d) * .16
+    bed[:len(b)] += b; bed[:len(br)] += br
+    x = mixd / (np.max(np.abs(mixd)) + 1e-9) + bed
+    x = lp(x, 7000) * env(n, .02, .6)
+    if stop:
+        x = tape_warp(x, stop)
+    return x
+
+
 SOUNDS = {
     'riser-4s': (riser, 'rising dread, noise + pitch sweep', 'into a reveal; end on the cut'),
     'hit-boom': (hit_boom, 'cinematic impact, sub + crack + tail', 'the twist word ("me", "five")'),
@@ -223,6 +311,8 @@ SOUNDS = {
     'hammer-cock': (hammer_cock, 'hammer cocked (double click)', 'gun raised, end card'),
     'tape-stop': (tape_stop, 'tape stop / power down', 'freeze frame, memory gap'),
     'static-tension-10s': (static_tension, 'crackle + hiss', 'old film, flashback, surveillance'),
+    'club-sax-7s': (club_combo, 'smoky club combo: tenor sax lick, upright bass, brushes (A minor blues)', 'a jazz club, a singer, flashback to a night out'),
+    'club-sax-stop': (lambda: club_combo(1.45), 'the club combo cut dead by a tape stop at 1.45 s', 'the music stops mid-song (cold open)'),
 }
 
 

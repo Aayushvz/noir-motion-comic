@@ -803,6 +803,26 @@
    "mood": "crackle + hiss",
    "use_for": "old film, flashback, surveillance",
    "duration_s": 10.0
+  },
+  {
+   "id": "club-sax-7s",
+   "file": "sfx-synth/club-sax-7s.wav",
+   "license": "own",
+   "usage": "bake",
+   "credit_line": null,
+   "mood": "smoky club combo: tenor sax lick, upright bass, brushes (A minor blues)",
+   "use_for": "a jazz club, a singer, flashback to a night out",
+   "duration_s": 7.66
+  },
+  {
+   "id": "club-sax-stop",
+   "file": "sfx-synth/club-sax-stop.wav",
+   "license": "own",
+   "usage": "bake",
+   "credit_line": null,
+   "mood": "the club combo cut dead by a tape stop at 1.45 s",
+   "use_for": "the music stops mid-song (cold open)",
+   "duration_s": 1.45
   }
  ],
  "research_log": [

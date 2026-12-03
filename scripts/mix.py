@@ -47,6 +47,8 @@ SOUND_FOR = [
     (r'DING', [(lib('ui/ding_1.wav'), -2)]),
     (r'BANG', [(own('hit-boom'), -3), (lib('nature/thunder_1.wav'), -8)]),
     (r'CRACK|SNAP', [(lib('nature/thunder_1.wav'), -2)]),
+    (r'RRIP|RIP', [(lib('story/page_3.wav'), 0), (lib('paper/tape_2.wav'), -6)]),
+    (r'SKR|SCRA', [(lib('paper/tape_1.wav'), -4), (own('cylinder-click'), -14)]),
 ]
 TRANS = {'whip': [(lib('motion/whoosh_1.wav'), -4)], 'tear': [(lib('story/page_3.wav'), 0), (lib('motion/swish_2.wav'), -6)],
          'shatter': [(lib('nature/thunder_2.wav'), -3), (lib('motion/whoosh_2.wav'), -6)], 'ink': [(lib('story/ink_1.wav'), -2)]}

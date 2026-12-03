@@ -23,3 +23,9 @@ that lives only here is not finished. Newest at the top.
 
 ## 2026-12-03 Six Chambers P1 approved
 - User delivery spec: ffmpeg 2-pass, 1080x1920, 30 fps, 12 Mbps video (single-pass ABR undershoots to ~10.7), -14 LUFS. Chose thumb 1 (lit eye under the brim, face at the peak).
+
+## 2026-12-03 Six Chambers P2 build
+- Thin strokes on the 'tone' layer vanish after halftone: draw small dark props (holders, sticks) as filled polygons.
+- Low-contrast props on brick: keep the prop body <= 15 tone when the wall is ~60.
+- 2-pass x264 at -b:v 12M undershoots on calm shots (11.3); target 12.7M / maxrate 15M to land ~12.0.
+- thumbs.py PART badge now follows the folder (part-N) unless story.py sets PART_LABEL.

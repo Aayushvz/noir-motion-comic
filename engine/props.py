@@ -789,3 +789,265 @@ def frosted_door(b, x0, y0, x1, y1, t=0.0, lines=('SAM CALLOWAY', 'PRIVATE INVES
         yy = gy1 + 40 + k * (y1 - gy1 - 60) / 4
         b.stroke([(gx0, yy), (gx1, yy)], HATCH * 1.4, seed + 10 + k, 'fx', 70)
     b.ell(x1 - (x1 - x0) * .12, (gy1 + y1) / 2, 14, None, 160, 'tone', .3, seed + 20, fg=True)
+
+
+# =========================================================================================== SIX CHAMBERS P2 kit (2026-12-03)
+# The Blue Orchid: Lou the singer, stage mic, bartender, alley camera, Det. Ruiz, brick wall, bullet hole, slug, holder.
+LOU = {
+    'hair': [(-62, -104), (-58, -176), (-22, -206), (34, -208), (76, -188), (96, -152), (92, -118), (72, -110), (60, -138),
+             (32, -156), (0, -150), (-22, -120), (-38, -70), (-58, -16), (-98, 2), (-108, -40), (-88, -80)],
+    'lips': [(64, -84), (73, -87), (77, -81), (72, -76), (64, -78)],
+    'torso': [(-12, -4), (-80, 26), (-122, 74), (-138, 340), (138, 340), (126, 80), (84, 26), (18, -4)],
+    'gown': [(-128, 120), (-60, 96), (0, 120), (60, 96), (128, 120), (138, 340), (-138, 340)],
+}
+RUIZ = {
+    'crown': [(-60, -178), (-54, -226), (-14, -246), (34, -244), (70, -226), (80, -178)],
+    'brim': [(-130, -150), (-110, -176), (-40, -188), (60, -188), (130, -176), (156, -142), (120, -152), (20, -162), (-80, -160), (-120, -140)],
+    'cape': [(-24, -6), (-130, 30), (-220, 160), (-236, 340), (236, 340), (214, 150), (126, 28), (34, -6)],
+    'collar': [(-34, 6), (-70, -60), (-40, -70), (0, -16), (40, -70), (74, -60), (40, 6)],
+}
+
+
+def cig_holder(b, x, y, s=1.0, ang=-.5, t=0.0, ember=1.0, seed=461, smoke=True):
+    """long cigarette holder (pivot = mouthpiece end), lit tip at the far end with a curl of smoke."""
+    tip = xf([(260, 0)], x, y, s, ang)[0]
+    b.fill(xf([(-4, -5), (202, -6), (202, 6), (-4, 5)], x, y, s, ang), 0, seed=seed, rough=.2)                  # black lacquer stem
+    b.fill(xf([(196, -9), (206, -9), (206, 9), (196, 9)], x, y, s, ang), 170, seed=seed + 4, rough=.1, fg=True)    # silver collar
+    b.fill(xf([(206, -6), (258, -6), (260, 6), (206, 6)], x, y, s, ang), 235, seed=seed + 2, rough=.1, fg=True)    # cigarette
+    b.stroke(xf([(10, -3), (190, -3)], x, y, s, ang), 1.6 * s, seed + 1, 'fx', 170, taper=.4, rough=0)
+    if ember:
+        b.ell(tip[0], tip[1], 5 * s, 5 * s, 255, 'acc', .2, seed + 3)
+        b.glow(tip[0], tip[1], 34 * s, int(170 * ember))
+    if smoke:
+        sm = [(tip[0] + math.sin(t * 1.2 + k * .9) * 18 * s, tip[1] - (12 + 60 * k) * s) for k in range(7)]
+        b.soft([(px - 22 * s, py) for px, py in sm] + [(px + 22 * s, py) for px, py in sm[::-1]], 70, 14 * s)
+
+
+def lou_bust(b, x, y, s=1.0, t=0.0, head_turn=0.0, L=(-1, -0.3), flip=False, seed=471, sing=0.0, holder=False,
+             orchid=True, tone=0, hand_up=1.0) -> None:
+    """Lou "the Canary": peekaboo wave over one eye, off-shoulder sequin gown that twinkles, an orchid in her
+    hair, red lips (accent) that part when she sings, long gloved hand holding a cigarette holder."""
+    by = y + math.sin(t * 1.7) * 2 * s
+    neck = (0, -10)
+    T = _part(LOU['torso'], x, by, s, flip=flip)
+    b.fill(T, tone, seed=seed)
+    b.rim(T, L, 3 * s, seed + 1)
+    G = _part(LOU['gown'], x, by, s, flip=flip)
+    b.fill(G, 14, seed=seed + 2, rough=.4)
+    b.stroke(_part([(-128, 120), (-60, 96), (0, 120), (60, 96), (128, 120)], x, by, s, flip=flip), 2.2 * s, seed + 3, 'fx', 200)
+    rng = np.random.default_rng(seed)
+    for k in range(70):                      # sequins: each one winks on its own beat
+        px, py = rng.uniform(-125, 125), rng.uniform(130, 330)
+        on = .5 + .5 * math.sin(t * rng.uniform(3, 7) + rng.uniform(0, 6.3))
+        if on > .55:
+            qx, qy = _part([(px, py)], x, by, s, flip=flip)[0]
+            b.ell(qx, qy, 2.6 * s, 2.6 * s, int(255 * on), 'fx', .1, seed + 10 + k)
+            if on > .93:
+                b.glow(qx, qy, 16 * s, 150)
+    head = _part(VERA['head'], x, by, s, head_turn, neck, flip)
+    b.fill(head, tone, seed=seed + 90)
+    b.rim(head, L, 2.8 * s, seed + 91)
+    H = _part(LOU['hair'], x, by, s, head_turn, neck, flip)
+    b.fill(H, tone, seed=seed + 92)
+    b.rim(H, L, 2.8 * s, seed + 93)
+    for k in range(3):                        # finger-wave highlights
+        b.stroke(_part([(-50 + 10 * k, -120 - 20 * k), (-10 + 12 * k, -150 - 14 * k), (40 + 6 * k, -170 - 6 * k)], x, by, s, head_turn, neck, flip),
+                 2 * s, seed + 94 + k, 'fx', 110, rough=.3)
+    if orchid:
+        ox, oy = _part([(-34, -178)], x, by, s, head_turn, neck, flip)[0]
+        for k in range(5):
+            a = k * 2 * math.pi / 5 + .3
+            b.fill(rot(circle(ox + 13 * s * math.cos(a), oy + 13 * s * math.sin(a), 11 * s, 7 * s, 16), a,
+                       (ox + 13 * s * math.cos(a), oy + 13 * s * math.sin(a))), 255, 'acc', .2, seed + 100 + k)
+        b.ell(ox, oy, 4 * s, 4 * s, 255, 'fx', .1, seed + 106)
+    b.fill(_part(LOU['lips'], x, by, s, head_turn, neck, flip), 255, 'acc', .2, seed + 110)
+    if sing > 0:
+        mx, my = _part([(71, -81.5)], x, by, s, head_turn, neck, flip)[0]
+        b.ell(mx, my, 3.2 * s, 2.4 * s * sing, 0, 'tone', .1, seed + 111)
+    if holder and hand_up > 0:
+        hx, hy = _part([(118, 40 - 30 * hand_up)], x, by, s, flip=flip)[0]
+        b.fill(_part([(40, 330), (96, 330), (134, 60 - 30 * hand_up), (100, 40 - 30 * hand_up)], x, by, s, flip=flip), 0, seed=seed + 120)  # gloved forearm
+        hand(b, hx, hy, s * .55, (-.4 if not flip else .4) - 1.2, 0, L, seed + 121, grip=True)
+        d = -1 if flip else 1
+        cig_holder(b, hx + d * 10 * s, hy - 30 * s, s * .9, -.9 if not flip else math.pi + .9, t, 1.0, seed + 130)
+    return head
+
+
+def stage_mic(b, x, y, s=1.0, ang=0.0, seed=481, L=(-1, -0.4), floor_y=None):
+    """1940s ribbon mic on a chrome stand: (x, y) = centre of the grille head."""
+    if floor_y is not None:
+        b.stroke([(x, y + 70 * s), (x, floor_y)], 9 * s, seed, 'tone', 30, taper=1, rough=.2)
+        b.stroke([(x - 3 * s, y + 70 * s), (x - 3 * s, floor_y)], 2 * s, seed + 1, 'fx', 170, taper=.6, rough=.1)
+        b.ell(x, floor_y, 70 * s, 12 * s, 20, 'tone', .3, seed + 2)
+    yoke = xf([(-48, 10), (-52, 70), (52, 70), (48, 10)], x, y, s, ang)
+    b.stroke(yoke, 6 * s, seed + 3, 'tone', 20, taper=1, rough=.2)
+    head = xf([(px * 46, py * 70) for px, py in [(math.cos(a), math.sin(a)) for a in np.linspace(0, 6.283, 40)]], x, y, s, ang)
+    b.fill(head, 40, seed=seed + 4, rough=.2)
+    b.rim(head, L, 3 * s, seed + 5, .2)
+    for k in range(-5, 6):                    # grille slats
+        hw = 40 * math.sqrt(max(0, 1 - (k / 6) ** 2))
+        b.stroke(xf([(-hw, k * 11), (hw, k * 11)], x, y, s, ang), 1.6 * s, seed + 10 + k, 'fx', 120, rough=0)
+    b.stroke(xf([(-30, -50), (-38, 20)], x, y, s, ang), 4 * s, seed + 30, 'fx', 230, taper=.3, rough=0)   # chrome shine
+
+
+def bartender_bust(b, x, y, s=1.0, t=0.0, lean=0.0, L=(-1, -0.3), flip=False, seed=491, tone=0, towel=True):
+    """the Orchid's barman: slicked hair, thin moustache, white shirt + black vest + bow tie, towel on the shoulder.
+    lean rotates the whole bust forward (toward +x) around the waist."""
+    by = y + math.sin(t * 1.5) * 2 * s
+    ang = lean
+    def Pt(P, turn=0.0):
+        return _part(P, x, by, s, ang + turn, (0, 340), flip)
+    T = Pt(CLERK['torso'])
+    b.fill(T, tone, seed=seed)
+    b.rim(T, L, 3.2 * s, seed + 1)
+    shirt = Pt([(-14, -2), (24, -2), (40, 150), (6, 230), (-30, 150)])
+    b.fill(shirt, 222, seed=seed + 2, rough=.3, fg=True)
+    b.stroke(Pt([(-14, -2), (-30, 150), (6, 230), (40, 150), (24, -2)]), SEC * s, seed + 3)
+    for k in range(3):
+        bx_, by_ = Pt([(6, 60 + 50 * k)])[0]
+        b.ell(bx_, by_, 4 * s, 4 * s, 0, 'tone', .1, seed + 4 + k)
+    bow = Pt([(-22, 0), (4, 12), (30, 0), (30, 26), (4, 16), (-22, 26)])
+    b.fill(bow, 0, seed=seed + 8)
+    head = Pt(CLERK['head'])
+    b.fill(head, tone, seed=seed + 9)
+    b.rim(head, L, 3.2 * s, seed + 10)
+    hair = Pt([(-54, -138), (-48, -186), (-10, -208), (40, -208), (74, -192), (86, -166), (50, -180), (0, -178), (-30, -160), (-44, -134)])
+    b.fill(hair, tone, seed=seed + 11)
+    for k in range(4):
+        b.stroke(Pt([(-40 + 6 * k, -150 - 12 * k), (10, -186 - 4 * k + 6), (60, -190 + 4 * k)]), 1.8 * s, seed + 12 + k, 'fx', 150, rough=.2)
+    b.stroke(Pt([(70, -76), (90, -80), (98, -74)]), 4 * s, seed + 20, 'fx', 120, rough=.2)   # moustache catching light
+    ex, ey = Pt([(64, -124)])[0]
+    b.ell(ex, ey, 5 * s, 2.4 * s, 230, 'fx', .1, seed + 21)
+    if towel:
+        tw = Pt([(-100, 20), (-40, 6), (-34, 40), (-70, 220), (-118, 200), (-120, 60)])
+        b.fill(tw, 200, seed=seed + 22, rough=.6, fg=True)
+        b.stroke(tw + [tw[0]], 2.4 * s, seed + 23, taper=1)
+        b.hatch(tw, 9 * s, 80, 1.1 * s, seed + 24, layer='ink', jitter=.5)
+    return head
+
+
+def sec_camera(b, x, y, s=1.0, ang=-.35, t=0.0, rec=1.0, new=1.0, seed=501, L=(-1, -0.5)):
+    """alley security camera on a wall bracket: (x, y) = wall plate centre; the body points down-right by ang.
+    new>0: bright fresh screws + scratch marks; rec: blinking red light (accent)."""
+    plate = [(x - 60 * s, y - 80 * s), (x + 60 * s, y - 80 * s), (x + 60 * s, y + 80 * s), (x - 60 * s, y + 80 * s)]
+    b.fill(plate, 130, seed=seed, rough=.3, fg=True)
+    b.stroke(plate + [plate[0]], 2.4 * s, seed + 1, taper=1)
+    for k, (sx, sy) in enumerate(((-40, -60), (40, -60), (-40, 60), (40, 60))):
+        b.ell(x + sx * s, y + sy * s, 8 * s, 8 * s, 30 + int(200 * new), 'tone', .1, seed + 2 + k, fg=True)
+        if new:
+            b.ell(x + sx * s - 2 * s, y + sy * s - 2 * s, 3 * s, 3 * s, 255, 'fx', .1, seed + 6 + k)
+            b.glow(x + sx * s, y + sy * s, 22 * s, int(120 * new))
+    arm = xf([(0, -20), (150, -20), (150, 20), (0, 20)], x, y, s, ang)
+    b.fill(arm, 6, seed=seed + 10, rough=.2)
+    b.rim(arm, L, 2.4 * s, seed + 11, .3)
+    body = xf([(120, -70), (380, -70), (380, 60), (120, 60)], x, y, s, ang)
+    b.fill(body, 12, seed=seed + 12, rough=.2)
+    b.rim(body, L, 4 * s, seed + 13, .1)
+    b.stroke(xf([(130, -48), (370, -48)], x, y, s, ang), 3 * s, seed + 14, 'fx', 170, taper=.3, rough=0)
+    hood = xf([(110, -96), (430, -100), (430, -70), (110, -70)], x, y, s, ang)
+    b.fill(hood, 0, seed=seed + 15, rough=.2)
+    lx, ly = xf([(395, -4)], x, y, s, ang)[0]
+    b.ell(lx, ly, 40 * s, 44 * s, 6, 'tone', .2, seed + 16)
+    b.ell(lx, ly, 24 * s, 26 * s, 60, 'tone', .2, seed + 17)
+    b.ell(lx - 8 * s, ly - 10 * s, 7 * s, 6 * s, 255, 'fx', .1, seed + 18)
+    rx, ry = xf([(150, -30)], x, y, s, ang)[0]
+    on = rec * (1.0 if (t % 1.0) < .55 else .15)
+    b.ell(rx, ry, 9 * s, 9 * s, 255, 'acc', .1, seed + 19)
+    b.glow(rx, ry, 40 * s, int(200 * on))
+    if new:                                    # fresh drill dust on the brick below
+        for k in range(5):
+            b.stroke([(x - 50 * s + 25 * k * s, y + 90 * s), (x - 54 * s + 25 * k * s, y + 120 * s)], 2 * s, seed + 30 + k, 'fx', 120, rough=.6)
+
+
+def ruiz_bust(b, x, y, s=1.0, t=0.0, head_turn=0.0, L=(-1, -0.3), flip=False, seed=521, tone=0, toothpick=True, drip=True):
+    """Det. Ruiz: rubber rain cape, sou'wester-style rain hat with a drooping brim, a toothpick that twitches,
+    water dripping off the brim, badge on the chest."""
+    by = y + math.sin(t * 1.8) * 2.5 * s
+    neck = (0, -10)
+    C = _part(RUIZ['cape'], x, by, s, flip=flip)
+    b.fill(C, tone, seed=seed)
+    b.rim(C, L, 3.4 * s, seed + 1)
+    for k in range(4):                         # wet sheen running down the cape
+        b.stroke(_part([(-160 + 90 * k, 120 + 10 * k), (-170 + 92 * k, 330)], x, by, s, flip=flip), 2 * s, seed + 2 + k, 'fx', 90, rough=.5)
+    head = _part(CLERK['head'], x, by, s, head_turn, neck, flip)
+    b.fill(head, tone, seed=seed + 8)
+    b.rim(head, L, 3 * s, seed + 9)
+    cl = _part(RUIZ['collar'], x, by, s, flip=flip)
+    b.fill(cl, tone, seed=seed + 10)
+    b.rim(cl, L, 2.4 * s, seed + 11)
+    for i, nm in enumerate(('crown', 'brim')):
+        P = _part(RUIZ[nm], x, by, s, head_turn, neck, flip)
+        b.fill(P, tone, seed=seed + 12 + i)
+        b.rim(P, L, 2.6 * s, seed + 14 + i)
+    bx_, by_ = _part([(-70, 120)], x, by, s, flip=flip)[0]
+    b.fill(rot(circle(bx_, by_, 18 * s, 22 * s, 6), .2, (bx_, by_)), 170, seed=seed + 16, rough=.2, fg=True)   # badge
+    b.glow(bx_, by_, 12 * s, 90)
+    if toothpick:
+        mx, my = _part([(86, -68)], x, by, s, head_turn, neck, flip)[0]
+        wig = math.sin(t * 3.1) * .25
+        d = -1 if flip else 1
+        b.stroke([(mx, my), (mx + d * 40 * s * math.cos(-.25 + wig), my + 40 * s * math.sin(-.25 + wig))], 3.2 * s, seed + 17, 'fx', 215, taper=.5, rough=.1)
+    if drip:
+        for k in range(3):
+            ph = (t * .9 + k * .37) % 1.0
+            dx_, dy_ = _part([(138 - 40 * k, -150 + 8 * k)], x, by, s, head_turn, neck, flip)[0]
+            b.stroke([(dx_, dy_ + ph * 160 * s), (dx_, dy_ + ph * 160 * s + 12 * s)], 2.6 * s, seed + 20 + k, 'fx', 220, rough=0)
+
+
+def brick_wall(b, x0, y0, x1, y1, bw=120, bh=46, seed=531, tone=58, mortar=24, wet=0.0):
+    """running-bond brickwork (px): random tone per brick, dark mortar, optional wet streaks."""
+    b.rect(x0, y0, x1, y1, mortar, rough=0, seed=seed)
+    rng = np.random.default_rng(seed)
+    r = 0
+    yy = y0
+    while yy < y1:
+        off = (bw / 2) * (r % 2)
+        xx = x0 - off
+        while xx < x1:
+            v = int(np.clip(tone + rng.normal(0, 10), 10, 200))
+            b.fill([(xx + 4, yy + 4), (xx + bw - 4, yy + 4), (xx + bw - 4, yy + bh - 4), (xx + 4, yy + bh - 4)], v, rough=.5,
+                   seed=seed + int(xx * 3 + yy))
+            xx += bw
+        yy += bh
+        r += 1
+    if wet:
+        for k in range(int(10 * wet)):
+            sx = rng.uniform(x0, x1)
+            b.stroke([(sx, y0), (sx + rng.uniform(-8, 8), y1)], 1.6, seed + 900 + k, 'fx', 70, rough=.6)
+
+
+def bullet_hole(b, x, y, s=1.0, dug=0.0, seed=541):
+    """a bullet hole in brick: chipped ring, radiating cracks, dark centre; the slug glints inside until dug=1."""
+    rng = np.random.default_rng(seed)
+    chip = [(x + s * 46 * (1 + .3 * rng.uniform(-1, 1)) * math.cos(a), y + s * 40 * (1 + .3 * rng.uniform(-1, 1)) * math.sin(a))
+            for a in np.linspace(0, 6.283, 18, endpoint=False)]
+    b.fill(chip, 150, seed=seed, rough=.6, fg=True)
+    for k in range(7):
+        a = rng.uniform(0, 6.283); ln = rng.uniform(50, 120) * s
+        pts = [(x + 30 * s * math.cos(a), y + 30 * s * math.sin(a))]
+        for j in range(3):
+            a += rng.uniform(-.4, .4)
+            pts.append((pts[-1][0] + ln / 3 * math.cos(a), pts[-1][1] + ln / 3 * math.sin(a)))
+        b.stroke(pts, 2.4 * s, seed + 10 + k, taper=.2, rough=.4)
+    b.ell(x, y, 20 * s * (1 + .4 * dug), 18 * s * (1 + .4 * dug), 0, 'tone', .5, seed + 20)
+    if dug < 1:
+        b.ell(x + 2 * s, y + 1 * s, 9 * s, 8 * s, 160, 'tone', .2, seed + 21, fg=True)
+        b.ell(x - 1 * s, y - 2 * s, 3 * s, 3 * s, int(255 * (1 - dug)), 'fx', .1, seed + 22)
+        b.glow(x, y, 26 * s, int(140 * (1 - dug)))
+    b.spatter(x, y + 40 * s, 6, 40 * s, seed + 30, 'fx', 2.4 * s)
+
+
+def slug(b, x, y, s=1.0, ang=0.0, seed=551, L=(-1, -0.6)):
+    """a fired .38 slug: the base still round, the nose mushroomed flat and torn from hitting brick."""
+    base = [(-60, -26), (20, -26), (24, 26), (-60, 26), (-66, 0)]
+    head = [(14, -30), (40, -58), (64, -40), (78, -10), (70, 24), (52, 54), (26, 40), (14, 30)]
+    b.fill(xf([(px + 8, py + 10) for px, py in base + head[::-1]], x, y, s, ang), 0, seed=seed)
+    for i, P in enumerate((base, head)):
+        Q = xf(P, x, y, s, ang)
+        b.fill(Q, 150 if i == 0 else 120, seed=seed + 1 + i, rough=.6, fg=True)
+        b.stroke(Q + [Q[0]], 2.6 * s, seed + 3 + i, taper=1, rough=.5)
+    for k in range(3):   # rifling grooves
+        b.stroke(xf([(-50 + 20 * k, -22), (-40 + 20 * k, 22)], x, y, s, ang), 1.8 * s, seed + 6 + k, 'ink', 255, rough=.2)
+    b.stroke(xf([(-56, -16), (12, -18)], x, y, s, ang), 3 * s, seed + 10, 'fx', 230, taper=.3, rough=0)
+    hx, hy = xf([(-20, -16)], x, y, s, ang)[0]
+    b.glow(hx, hy, 40 * s, 150)
