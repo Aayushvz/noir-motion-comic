@@ -1,6 +1,6 @@
 # Noir Motion Comic: a Claude Code skill
 
-Code-built (Python + numpy + PIL + ffmpeg) **noir motion-comic** shorts: 9:16, 45-75 s per part, 3-4 part
+Code-built (Python + numpy + PIL + ffmpeg) **noir motion-comic** shorts: 9:16, 30 s max per part, 3-4 part
 stories, ElevenLabs narration synced word by word, burned-in captions, comic SFX, halftone print look.
 
 ![reference sheet](references/reference_sheet.png)

@@ -12,7 +12,7 @@ Read the bible before changing any look parameter. To see what the style looks l
 where each number comes from.
 
 This channel has its own rules. They replace the faceless-shorts `CLAUDE.md` rules on three points: length is
-45-75 s, the voice comes from the ElevenLabs API, and there is no host character (the host would sit outside the
+30 s max per part (user rule 2026-12-03), the voice comes from the ElevenLabs API, and there is no host character (the host would sit outside the
 safe zone). Everything else there still applies: facts sourced, private data never sent out, nothing posted
 without the user's yes.
 
@@ -46,7 +46,7 @@ without the user's yes.
 New project: `scripts/new_story.py` (copies `templates/story_template.py`). The worked demo is `examples/room-409/story.py`.
 
 ## Script rules
-- Write for the ear: short sentences and plain words. Readable at about 2.4 words/s, so 45-75 s is 110-170 words.
+- Write for the ear: short sentences and plain words. Readable at about 2.4 words/s, so 30 s is at most 70 words; no spoken "Part two" outro, use the end card.
 - **Hook (first 2-3 s):** a question, shock or threat, e.g. "The phone rang at 3:12 in the morning."
 - **Mid-hook (about 45-55%):** a twist or escalation that resets attention.
 - **End hook:** a cliffhanger or open question, and the narrator says plainly that Part 2 continues it.
@@ -120,7 +120,19 @@ NOIR_PROCS=10 python $E/engine/render.py <proj>      # full render -> renders/fi
 python $E/scripts/qa.py <proj>                       # technical QA + pulls 6 random and the busiest frames
 python $E/scripts/thumbs.py <proj> "t1,t2,t3" "HEADLINE ONE?|TWO|THREE"   # 3 thumbnail options
 python $E/scripts/style_sheet.py                     # regenerate reference + character sheets
+python $E/scripts/audio_fetch.py                     # (re)download the licensed music library (CC BY, git-ignored)
+python $E/scripts/synth_sfx.py                       # (re)build our own thriller SFX kit (risers, hits, heartbeat...)
+python $E/scripts/audio_catalog.py                   # assets/audio/index.html audition page + sampler.mp3
 ```
+
+### Sound design (every part)
+- Music bed: pick from `assets/audio/library.json` `music` (noir-jazz / suspense / dark-score) by the story's mood.
+  In `story.py`: `MUSIC = '<id>'`, `MUSIC_GAIN_DB` (offset in dB from the auto-levelled bed, default 0; -3 quieter, +3 louder), `MUSIC_START_S` (skip intros). It is ducked under
+  the voice automatically. Every baked CC BY track's `credit_line` goes into `post.md` (both platforms).
+- Tension stings from the synth kit: `STINGERS = [('<word phrase>' | seconds, '<kit id>', gain_dB, offset_s)]`.
+  Pattern: `reverse-swell` ~1.5 s before the twist word, `hit-boom` or `braam` ON it, `heartbeat-60` under a
+  confession, `riser-4s` ending on a cut, `cylinder-click` per chamber, `sub-drop` into black.
+- Trending songs: library `trending` (usage `platform`). Never baked; named in `post.md` for in-app adding.
 Without `data/words.json`, timing is estimated (2.45 w/s). That is fine for previews but never for delivery;
 `qa.py` fails it.
 

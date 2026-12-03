@@ -12,7 +12,7 @@
 ## 0. Mission
 
 0.1 We run a faceless YouTube Shorts + Instagram Reels channel of **noir motion-comic stories**: original, gripping,
-    **3-4 parts per story**, each part 45-75 s, 9:16 (1080x1920). A 16:9 version comes later, so keep the code
+    **3-4 parts per story**, each part 25-30 s max (user rule 2026-12-03), 9:16 (1080x1920). A 16:9 version comes later, so keep the code
     aspect-agnostic.
 0.2 Every frame must look like a deliberately inked, lit and printed comic page that moves. Studio quality, not a
     filtered slideshow.
@@ -123,7 +123,7 @@ A2.2 Implement what is missing, at minimum:
     - (g) **Transitions:** keep cut/whip/tear/shatter/ink. Add page-turn, iris (keyhole, lamp circle), match
       cuts (shape-to-shape), and blinds-wipe.
 A2.3 **Performance:** stay under 1 s per frame on 10 processes at 2x scale. Profile before optimising.
-A2.4 **File size:** ≤ 60 MB for a 75 s part, with no visible quality loss (SSIM ≥ 0.95 against a CRF-12
+A2.4 **File size:** ≤ 25 MB for a 30 s part (same bitrate as 50-60 MB per minute), with no visible quality loss (SSIM ≥ 0.95 against a CRF-12
      master). Never animate per-pixel noise. Keep everything that changes every frame purposeful (rain, boil,
      motion).
 
@@ -168,7 +168,7 @@ B2. **Series bible** (`<series>/series.md`):
     - 3-4 part arc: each part has one escalation and one reveal.
     - The final payoff.
     - Recurring motifs (a sound, an object, a line).
-B3. **Part structure (45-75 s, 110-170 words at about 2.4 words/s):**
+B3. **Part structure (25-30 s max, 60-72 words at about 2.3 words/s):**
     - **0.0-1.0 s, THE HOOK:** a concrete, strange, specific image and line. Numbers, times and names beat
       vague mood. Patterns that work:
       - an impossible fact ("Room 409 called the desk. Nobody had slept there in eleven years.")
@@ -218,7 +218,7 @@ C3. **Settings to tune:** stability 0.35-0.55 (lower = more drama), similarity 0
 C4. Run `scripts/tts.py`. Check `data/words.json`:
     - every token matched (no warnings)
     - numbers mapped
-    - total length 45-75 s
+    - total length 25-30 s (never over 30 s)
 C5. **GATE 2.** The user listens. Re-generate with notes if asked. Keep the voice constant for the whole series.
 
 ## 6. PHASE D: Animation build
@@ -257,7 +257,7 @@ E1. Run `scripts/qa.py <dir>`. Every line must PASS:
     - ≤ -1 dBTP
     - real timestamps
     - accent ≤ 8 %
-    - length 45-75 s
+    - length 25-30 s (never over 30 s)
     - size ≤ 60 MB (add this check if missing)
 E2. **Acceptance test:** open the pulled frames at 100%. Reject if any frame shows:
     - flat vector look or uniform strokes

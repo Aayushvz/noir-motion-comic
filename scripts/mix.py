@@ -15,14 +15,33 @@ SFX = os.path.join(LIB, 'sfx')
 DEFAULT_MUSIC = os.path.join(LIB, 'music', 'mystery-musicbox.m4a')
 
 
+AUD = os.path.join(HERE, '..', 'assets', 'audio')
+
+
 def lib(p):
     return os.path.join(SFX, p)
+
+
+def own(name):
+    """synthesized thriller kit (scripts/synth_sfx.py)"""
+    return os.path.join(AUD, 'sfx-synth', name + '.wav')
+
+
+def resolve_music(ref):
+    """music id from assets/audio/library.json, or a file path."""
+    lj = json.load(open(os.path.join(AUD, 'library.json'), encoding='utf-8'))
+    for m in lj.get('music', []):
+        if m['id'] == ref or (ref and os.path.exists(ref) and os.path.samefile(ref, os.path.join(AUD, m['file']))):
+            return os.path.join(AUD, m['file']), m.get('lufs')
+    return (ref, None) if ref and os.path.exists(ref) else (None, None)
 
 
 # lettering text -> list of (source, gain dB). 'ring' = synthesized telephone bell.
 SOUND_FOR = [
     (r'BR+ING', [('ring', -4)]),
-    (r'CLICK', [(lib('ui/tick_2.wav'), 0), (lib('impact/thump_1.wav'), -6)]),
+    (r'CLICK', [(own('cylinder-click'), -2)]),
+    (r'SHHK|SWISH', [(lib('story/page_2.wav'), -2), (own('dark-whoosh'), -10)]),
+    (r'CLINK', [(own('cylinder-click'), -4), (lib('ui/ding_1.wav'), -16)]),
     (r'THUD|SLAM|THUMP', [(lib('impact/thump_2.wav'), 2), (lib('story/page_2.wav'), -8)]),
     (r'CLUNK|CLANK', [(lib('impact/thump_3.wav'), 0), (lib('history/bell_1.wav'), -14)]),
     (r'DING', [(lib('ui/ding_1.wav'), -2)]),
@@ -35,6 +54,12 @@ TRANS = {'whip': [(lib('motion/whoosh_1.wav'), -4)], 'tear': [(lib('story/page_3
 def cues(proj):
     m, words, tl, shots, groups, est = R.load_project(proj)
     out = []
+    # story-level stings: STINGERS = [(word phrase | seconds, sound id from the synth kit or a path, gain dB, offset s)]
+    for st in getattr(m, 'STINGERS', ()):
+        at, snd, g = st[:3]
+        off = st[3] if len(st) > 3 else 0.0
+        t = tl.at(at) if isinstance(at, str) else float(at)
+        out.append((t + off, own(snd) if not os.path.exists(str(snd)) else snd, g))
     for s in shots:
         if s.trans in TRANS and s.start > 0:
             out += [(s.start - .04, src, g) for src, g in TRANS[s.trans]]
@@ -70,7 +95,12 @@ def main():
         print(f'  note: {len(miss)} sound files not found (library not installed?) - those cues are skipped')
     cue = [c for c in cue if c[1] == 'ring' or os.path.exists(c[1])]
     dur = tl.total + 2.2
-    music = None if '--no-music' in sys.argv else (sys.argv[sys.argv.index('--music') + 1] if '--music' in sys.argv else DEFAULT_MUSIC)
+    music = None if '--no-music' in sys.argv else (sys.argv[sys.argv.index('--music') + 1] if '--music' in sys.argv
+                                                    else getattr(m, 'MUSIC', None) or DEFAULT_MUSIC)
+    music, mlufs = resolve_music(music) if music else (None, None)
+    # beds sit at about -32 LUFS before the final loudnorm (voice is ~-16): MUSIC_GAIN_DB nudges from there
+    music_gain = round((-32 - mlufs) if mlufs is not None else -20, 1) + getattr(m, 'MUSIC_GAIN_DB', 0)
+    music_start = getattr(m, 'MUSIC_START_S', 0.0)
     if music and not os.path.exists(music):
         print('  note: music bed not found, mixing without it'); music = None
     inputs = ['-i', voice,
@@ -78,14 +108,14 @@ def main():
               '-f', 'lavfi', '-t', f'{dur}', '-i', 'sine=f=55:sample_rate=48000',                          # drone A1
               '-f', 'lavfi', '-t', f'{dur}', '-i', 'sine=f=82.41:sample_rate=48000']                       # drone E2
     if music:
-        inputs += ['-stream_loop', '-1', '-t', f'{dur}', '-i', music]
+        inputs += ['-stream_loop', '-1', '-ss', f'{music_start}', '-t', f'{dur}', '-i', music]
     fc = ['[0:a]aresample=48000,aformat=channel_layouts=stereo,adelay=0|0,apad=whole_dur=%.2f[v]' % dur,
           '[v]asplit=2[vo][vsc]',
           '[1:a]highpass=f=500,lowpass=f=8000,tremolo=f=0.3:d=0.25,volume=-31dB,aformat=channel_layouts=stereo[rain]',
           '[2:a][3:a]amix=inputs=2,lowpass=f=300,tremolo=f=0.12:d=0.5,volume=-30dB,afade=t=in:d=2,aformat=channel_layouts=stereo[drone]']
     beds = ['[rain]', '[drone]']
     if music:
-        fc.append('[4:a]aresample=48000,aformat=channel_layouts=stereo,volume=-20dB,afade=t=in:d=1.5,afade=t=out:st=%.2f:d=1.8[mus0]' % (dur - 1.8))
+        fc.append(f'[4:a]aresample=48000,aformat=channel_layouts=stereo,volume={music_gain}dB,afade=t=in:d=1.5,afade=t=out:st={dur - 1.8:.2f}:d=1.8[mus0]')
         fc.append('[mus0][vsc]sidechaincompress=threshold=0.04:ratio=6:attack=20:release=400[mus]')
         beds.append('[mus]')
     else:

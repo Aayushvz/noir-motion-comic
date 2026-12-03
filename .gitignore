@@ -6,3 +6,6 @@ references/private/
 *.mp3
 *.skill
 .env
+*.part
+assets/audio/music/
+assets/audio/sfx-synth/

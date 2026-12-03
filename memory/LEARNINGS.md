@@ -15,3 +15,8 @@ that lives only here is not finished. Newest at the top.
 - Thumbnail headline must match the frame (thumb 2 asked about a name while showing the date).
 - User liked the overall look ("it looks good"). Wants: deeper references, refined animation of keys and people,
   catchier hooks, 3-4 part stories, good music, ≤ 60 MB files, outputs in Desktop/Noir Animation.
+
+## 2026-12-03 user rule: 30 s max per part
+- Every part is ~30 s max (user, 2026-12-03). Sawyer (ElevenLabs) reads ~2.3 words/s incl. pauses at speed 0.95,
+  ~2.4 at 1.0: write 65-72 words. One beat per part: hook, one escalation, one cliffhanger. The "Part two" teaser
+  goes on the end card (text), not in the narration. Longer arcs = more parts, not longer parts.

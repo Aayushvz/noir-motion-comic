@@ -42,7 +42,7 @@ def main():
     res.append(('BT.709 tags', v.get('color_primaries') == 'bt709', v.get('color_primaries')))
     dur = float(info['format']['duration'])
     res.append(('duration covers narration (+0.8..3 s tail)', tl.total + .8 <= dur <= tl.total + 3.5, f'{dur:.2f}s vs voice end {tl.total:.2f}s'))
-    res.append(('length 45-75 s', 45 <= dur <= 75, f'{dur:.1f}s'))
+    res.append(('length <= 31 s', 20 <= dur <= 31.5, f'{dur:.1f}s'))
     res.append(('timing from real timestamps', not est, 'ESTIMATED (preview)' if est else 'words.json'))
     if a:
         r = subprocess.run(['ffmpeg', '-hide_banner', '-i', vid, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True)
