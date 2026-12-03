@@ -20,3 +20,6 @@ that lives only here is not finished. Newest at the top.
 - Every part is ~30 s max (user, 2026-12-03). Sawyer (ElevenLabs) reads ~2.3 words/s incl. pauses at speed 0.95,
   ~2.4 at 1.0: write 65-72 words. One beat per part: hook, one escalation, one cliffhanger. The "Part two" teaser
   goes on the end card (text), not in the narration. Longer arcs = more parts, not longer parts.
+
+## 2026-12-03 Six Chambers P1 approved
+- User delivery spec: ffmpeg 2-pass, 1080x1920, 30 fps, 12 Mbps video (single-pass ABR undershoots to ~10.7), -14 LUFS. Chose thumb 1 (lit eye under the brim, face at the peak).
