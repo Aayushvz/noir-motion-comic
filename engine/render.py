@@ -168,6 +168,12 @@ def _render_clip(i):
         f0 = 0
     out = os.path.join(proj, 'renders', 'clips', f'{i:03d}.mp4')
     tmp = out + '.tmp.mp4'
+    src_t = max(os.path.getmtime(os.path.join(proj, f)) for f in ('story.py', 'data/words.json') if os.path.exists(os.path.join(proj, f)))
+    only = os.environ.get('NOIR_ONLY')   # e.g. "0,1,2": re-render just these shots, reuse every other clip as is
+    if only and os.path.exists(out) and str(i) not in only.split(','):
+        return i, f1 - f0
+    if not only and os.path.exists(out) and os.path.getmtime(out) > src_t and os.environ.get('NOIR_FRESH') != '1':
+        return i, f1 - f0          # resume: clip already rendered from the current story + timing
     enc = N.BIBLE['encode']
     cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{N.W}x{N.H}', '-r', str(N.FPS),
            '-i', '-', '-c:v', 'libx264', '-preset', enc['preset'], '-crf', str(enc['crf']), '-maxrate', enc['maxrate'], '-bufsize', enc['bufsize'], '-pix_fmt', 'yuv420p',

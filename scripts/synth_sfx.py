@@ -216,6 +216,7 @@ SOUNDS = {
     'reverse-swell': (reverse_swell, 'reversed boom swelling in', '0.5-2 s before a hit'),
     'tension-strings-12s': (tension_strings, 'minor-second string cluster with tremolo', 'bed under the scariest lines'),
     'pulse-drone-70bpm': (pulse_drone, 'throbbing sub drone, 70 bpm', 'modern true-crime bed under the voice'),
+    'pulse-bed-34s': (lambda: pulse_drone(70, 34.0), 'throbbing sub drone bed, 70 bpm, 34 s (no loop seam)', 'music bed for a 30 s part'),
     'dark-whoosh': (dark_whoosh, 'filtered whoosh', 'panel transitions'),
     'sub-drop': (sub_drop, 'sub drop', 'scene cut to black'),
     'cylinder-click': (cylinder_click, 'revolver cylinder click', 'each chamber turn'),

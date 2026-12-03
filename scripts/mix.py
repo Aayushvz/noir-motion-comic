@@ -45,6 +45,7 @@ SOUND_FOR = [
     (r'THUD|SLAM|THUMP', [(lib('impact/thump_2.wav'), 2), (lib('story/page_2.wav'), -8)]),
     (r'CLUNK|CLANK', [(lib('impact/thump_3.wav'), 0), (lib('history/bell_1.wav'), -14)]),
     (r'DING', [(lib('ui/ding_1.wav'), -2)]),
+    (r'BANG', [(own('hit-boom'), -3), (lib('nature/thunder_1.wav'), -8)]),
     (r'CRACK|SNAP', [(lib('nature/thunder_1.wav'), -2)]),
 ]
 TRANS = {'whip': [(lib('motion/whoosh_1.wav'), -4)], 'tear': [(lib('story/page_3.wav'), 0), (lib('motion/swish_2.wav'), -6)],
@@ -153,8 +154,12 @@ def main():
             break
         tmp = mid + '.t.wav'
         run(['ffmpeg', '-y', '-loglevel', 'error', '-i', mid, '-af',
-             f'volume={-14 - I:.2f}dB,alimiter=limit=0.78:attack=1:release=50:level=false', '-ar', '48000', tmp])
+             f'volume={-14 - I:.2f}dB,alimiter=limit=0.70:attack=1:release=50:level=false', '-ar', '48000', tmp])
         os.replace(tmp, mid)
+    # always: sample-peak ceiling -2.5 dBFS so the AAC encode stays under -1 dBTP (AAC adds ~1 dB of overs)
+    tmp = mid + '.l.wav'
+    run(['ffmpeg', '-y', '-loglevel', 'error', '-i', mid, '-af', 'alimiter=limit=0.75:attack=1:release=60:level=false', '-ar', '48000', tmp])
+    os.replace(tmp, mid)
     os.replace(mid, out)
     print(f'mix ok: {len(cue)} cues, {dur:.1f}s, {I:.1f} LUFS ->', out)
 

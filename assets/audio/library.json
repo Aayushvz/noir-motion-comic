@@ -735,6 +735,16 @@
    "duration_s": 16.0
   },
   {
+   "id": "pulse-bed-34s",
+   "file": "sfx-synth/pulse-bed-34s.wav",
+   "license": "own",
+   "usage": "bake",
+   "credit_line": null,
+   "mood": "throbbing sub drone bed, 70 bpm, 34 s (no loop seam)",
+   "use_for": "music bed for a 30 s part",
+   "duration_s": 34.0
+  },
+  {
    "id": "dark-whoosh",
    "file": "sfx-synth/dark-whoosh.wav",
    "license": "own",

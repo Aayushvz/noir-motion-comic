@@ -459,3 +459,333 @@ def stairs(b, cam, t=0.0, seed=191, steps=12, shadow=None):
         u = k / 7
         x = lerp(60, 980, u); y = lerp(2000, 380, u)
         b.stroke(P([(x, y), (x, y + 260)], 1.4), SEC * 1.4, seed + 100 + k, taper=.7)
+
+
+# =========================================================================================== SIX CHAMBERS kit (2026-12-03)
+# New characters + props for the "Six Chambers" series: fedora PI (Sam), femme fatale (Vera), press photo, banknotes,
+# engraved lighter, revolver (side), revolver cylinder (front), bloodied cuff, chalk outline, evidence tent, orchid neon,
+# coat rack, frosted office door. Same conventions as above (design units, neck base at (0,0), facing +x).
+FEDORA = {
+    'crown': [(-58, -170), (-52, -232), (-20, -252), (20, -244), (52, -254), (78, -232), (84, -172)],
+    'band': [(-56, -176), (82, -178), (82, -192), (-56, -190)],
+    'torso': [(-20, -4), (-120, 24), (-170, 80), (-190, 340), (180, 340), (168, 90), (118, 26), (30, -4)],
+    'collar_back': [(-30, 0), (-78, -112), (-58, -122), (-6, -30)],
+    'collar_front': [(28, -4), (70, -92), (88, -82), (62, 4)],
+}
+VERA = {
+    'head': [(-36, -150), (-10, -182), (28, -186), (56, -170), (68, -148), (72, -128), (86, -110), (74, -102), (78, -94),
+             (72, -88), (76, -80), (68, -66), (56, -54), (36, -46), (20, -26), (20, 0), (-16, 0), (-22, -40), (-44, -78), (-50, -118)],
+    'hair': [(-56, -112), (-52, -170), (-18, -198), (30, -200), (64, -182), (76, -156), (50, -162), (10, -160), (-20, -140),
+             (-30, -96), (-56, -62), (-80, -80), (-76, -118)],
+    'hat': [(0, -196), (74, -208), (84, -186), (6, -176)],
+    'veil': [(74, -208), (106, -150), (98, -100), (48, -112), (6, -176)],
+    'lips': [(62, -85), (71, -88), (75, -82), (70, -77), (62, -79)],
+    'torso': [(-14, -4), (-96, 20), (-136, 74), (-146, 340), (146, 340), (136, 80), (94, 22), (20, -4)],
+}
+
+
+def _brim(cx, cy, rx, ry, tilt=0.08):
+    return rot([(cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in np.linspace(0, 6.283, 40)], tilt, (cx, cy))
+
+
+def fedora_hat(b, x, y, s=1.0, ang=0.0, flip=False, seed=301, L=(-1, -0.4), tone=0):
+    """fedora alone (design units relative to the neck base of a fedora_bust); also used on hooks / the floor."""
+    for i, P in enumerate((FEDORA['crown'], _brim(14, -172, 132, 20))):
+        Q = _part(P, x, y, s, ang, (0, -10), flip)
+        b.fill(Q, tone, seed=seed + i)
+        b.rim(Q, L, 2.6 * s, seed + 5 + i)
+    b.fill(_part(FEDORA['band'], x, y, s, ang, (0, -10), flip), 70, seed=seed + 3, rough=.4)
+
+
+def fedora_bust(b, x, y, s=1.0, t=0.0, head_turn=0.0, L=(-1, -0.3), flip=False, seed=311, eye=0.0, breath=True,
+                tone=0, cigarette=False):
+    """Sam Calloway: fedora + trench with raised collar, face lost under the brim. eye>0 lights one eye
+    (white glint + accent catchlight) - the 'it's me' beat."""
+    by = y + (math.sin(t * 1.9) * 2.5 * s if breath else 0)
+    neck = (0, -10)
+    for i, nm in enumerate(('collar_back', 'torso')):
+        P = _part(FEDORA[nm], x, by, s, flip=flip)
+        b.fill(P, tone, seed=seed + i)
+        b.rim(P, L, 3.2 * s, seed + 10 + i)
+    head = _part(CLERK['head'], x, by, s, head_turn, neck, flip)
+    b.fill(head, tone, seed=seed + 3)
+    b.rim(head, L, 3.0 * s, seed + 13)
+    cf = _part(FEDORA['collar_front'], x, by, s, flip=flip)
+    b.fill(cf, tone, seed=seed + 4)
+    b.rim(cf, L, 2.6 * s, seed + 14)
+    fedora_hat(b, x, by, s, head_turn, flip, seed + 20, L, tone)
+    b.stroke(_part([(-14, 20), (-50, 150), (-36, 300)], x, by, s, flip=flip), SEC * s, seed + 30, 'fx', 70)  # lapel edge
+    if eye > 0:
+        ex, ey = _part([(60, -128)], x, by, s, head_turn, neck, flip)[0]
+        b.ell(ex, ey, 9 * s, 4.5 * s, int(255 * eye), 'fx', .2, seed + 40)
+        b.ell(ex + (2 if not flip else -2) * s, ey, 3.2 * s, 3.2 * s, 255, 'acc', .1, seed + 41)
+        b.glow(ex, ey, 18 * s, int(90 * eye))
+    if cigarette:
+        mx, my = _part([(84, -66)], x, by, s, head_turn, neck, flip)[0]
+        d = -1 if flip else 1
+        b.stroke([(mx, my), (mx + d * 46 * s, my + 8 * s)], 5 * s, seed + 50, 'fx', 230, taper=.9, rough=.2)
+        b.ell(mx + d * 48 * s, my + 8 * s, 4 * s, 4 * s, 255, 'fx', .2, seed + 51)
+        b.glow(mx + d * 48 * s, my + 8 * s, 30 * s, 170)
+        sm = [(mx + d * (48 + 10 * k) * s + math.sin(t * 1.3 + k) * 14 * s, my - (20 + 70 * k) * s) for k in range(6)]
+        b.soft([(px - 26 * s, py) for px, py in sm] + [(px + 26 * s, py) for px, py in sm[::-1]], 70, 14 * s)
+    return head
+
+
+def vera_bust(b, x, y, s=1.0, t=0.0, head_turn=0.0, L=(1, -0.3), flip=False, seed=331, lips=True, veil=True, tone=0):
+    """Vera Voss: finger-wave bob, tilted pillbox hat with a net veil, fur collar; lips are the accent."""
+    by = y + math.sin(t * 1.6) * 2 * s
+    neck = (0, -10)
+    T = _part(VERA['torso'], x, by, s, flip=flip)
+    b.fill(T, tone, seed=seed)
+    b.rim(T, L, 3 * s, seed + 1)
+    for k in range(9):  # fur collar: a ring of soft bumps
+        u = k / 8
+        cx, cy = _part([(-112 + 224 * u, 14 - 22 * math.sin(u * math.pi))], x, by, s, flip=flip)[0]
+        b.ell(cx, cy, 30 * s, 22 * s, tone, 'tone', 1.4, seed + 10 + k)
+    b.rim(_part([(-130, 30), (-60, -12), (0, -20), (60, -12), (130, 30)], x, by, s, flip=flip), L, 2.4 * s, seed + 20)
+    for i, nm in enumerate(('hair', 'head', 'hat')):
+        P = _part(VERA[nm], x, by, s, head_turn, neck, flip)
+        b.fill(P, tone, seed=seed + 30 + i)
+        b.rim(P, L, 2.8 * s, seed + 40 + i)
+    if veil:
+        V = _part(VERA['veil'], x, by, s, head_turn, neck, flip)
+        b.hatch(V, 6 * s, 35, 1.1 * s, seed + 50, cross=True, layer='fx', jitter=.3)
+    if lips:
+        b.fill(_part(VERA['lips'], x, by, s, head_turn, neck, flip), 255, 'acc', .2, seed + 60)
+    ex, ey = _part([(-8, -66)], x, by, s, head_turn, neck, flip)[0]  # pearl earring
+    b.ell(ex, ey, 5 * s, 6 * s, 255, 'fx', .2, seed + 61)
+
+
+def _guest_polys(sway=0.0, t=0.0):
+    sw = math.sin(t * 1.3) * 4 * sway
+    coat = [(px + (sw if py > 100 else 0), py) for px, py in GUEST['coat']]
+    bx, byy, rx, ry = GUEST['brim']
+    brim = [(bx + rx * math.cos(a), byy + ry * math.sin(a)) for a in np.linspace(0, 6.283, 40)]
+    return [GUEST['legs'], coat, GUEST['collar'], GUEST['head'], GUEST['crown'], brim]
+
+
+def figure(b, x, y, s=1.0, ang=0.0, t=0.0, sway=0.0, tone=0, L=None, seed=341, step=0.0):
+    """the hat-and-coat man at any rotation (stands at feet=(x,y) when ang=0). step: 0..1 walk stride."""
+    polys = _guest_polys(sway, t)
+    if step:
+        a = math.sin(step * math.pi * 2) * 40
+        polys[0] = [(px + (a if px > 0 else -a) * clamp((py - 250) / 170), py) for px, py in GUEST['legs']]
+    for i, P in enumerate(polys):
+        Q = xf([(px, py - 420) for px, py in P], x, y, s, ang)
+        b.fill(Q, tone, seed=seed + i)
+        if L:
+            b.rim(Q, L, 2.6 * s, seed + 10 + i)
+
+
+def photograph(b, cx, cy, w, h, ang=0.0, t=0.0, seed=351, caption='BLUE ORCHID  2:04 A.M.', step=.35, rain=True):
+    """press photo (white border, caption strip): a lit back door at night and the hat-and-coat man stepping out."""
+    def M(P):
+        return xf([(px - w / 2, py - h / 2) for px, py in P], cx, cy, 1.0, ang)
+    b.fill(M([(10, 14), (w + 14, 18), (w + 12, h + 16), (8, h + 12)]), 0, seed=seed)          # drop shadow
+    b.fill(M([(0, 0), (w, 0), (w, h), (0, h)]), 238, seed=seed + 1, rough=.4, fg=True)       # paper print
+    m, mb = w * .06, h * .13
+    iw, ih = w - 2 * m, h - m - mb
+    b.fill(M([(m, m), (m + iw, m), (m + iw, m + ih), (m, m + ih)]), 28, seed=seed + 2, rough=.2)
+    d0, d1 = m + iw * .5, m + iw * .86
+    dt_, db = m + ih * .12, m + ih * .96
+    b.fill(M([(d0, dt_), (d1, dt_), (d1, db), (d0, db)]), 225, seed=seed + 3, rough=.3, fg=True)   # lit doorway
+    b.stroke(M([(d0 - 6, db), (d0 - 6, dt_ - 6), (d1 + 6, dt_ - 6), (d1 + 6, db)]), SEC * w / 900, seed + 4)
+    b.fill(M([(m, db), (m + iw, db), (m + iw, m + ih), (m, m + ih)]), 14, seed=seed + 5, rough=.2)  # wet ground
+    b.fill(M([(d0, db), (d1, db), (d1 + iw * .2, m + ih), (d0 - iw * .25, m + ih)]), 150, seed=seed + 6, rough=.3)
+    fs = ih * .78 / 834
+    fx_, fy_ = M([((d0 + d1) / 2 - iw * .04, db + ih * .015)])[0]
+    figure(b, fx_, fy_, fs, ang, t, 0, 0, None, seed + 10, step)
+    if rain:
+        rng = np.random.default_rng(seed)
+        for k in range(26):
+            px, py = rng.uniform(m, m + iw), rng.uniform(m, m + ih - 30)
+            b.stroke(M([(px, py), (px - 6, py + 34)]), 1.3 * w / 900, seed + 40 + k, 'fx', 170, rough=0)
+    b.text(M([(w / 2, h - mb / 2)])[0], caption, mb * .34, 'Caveat', 'ink', 255, 'mm', -math.degrees(ang))
+    b.stroke(M([(0, 0), (w, 0), (w, h), (0, h), (0, 0)]), 2.2 * w / 700, seed + 7, rough=.5, taper=1)
+
+
+def banknotes(b, x, y, s=1.0, n=5, spread=.16, ang=0.0, seed=361):
+    """a fan of $100 bills (pivot = bottom-left corner)."""
+    for i in range(n):
+        a = ang + (i - (n - 1) / 2) * spread
+        P = [(0, -130), (300, -130), (300, 0), (0, 0)]
+        Q = xf(P, x, y, s, a)
+        b.fill(xf([(8, -122), (308, -122), (308, 8), (8, 8)], x, y, s, a), 0, seed=seed + 40 + i)
+        b.fill(Q, 205, seed=seed + i, rough=.4, fg=True)
+        b.stroke(xf([(14, -116), (286, -116), (286, -14), (14, -14), (14, -116)], x, y, s, a), 1.6 * s, seed + 10 + i, rough=.4, taper=1)
+        ox, oy = xf([(150, -65)], x, y, s, a)[0]
+        b.ell(ox, oy, 34 * s, 40 * s, 110, 'tone', .4, seed + 20 + i, fg=True)
+        b.stroke(circle(ox, oy, 34 * s, 40 * s), 1.6 * s, seed + 30 + i, closed=True, rough=.3)
+        for cx_, cy_ in ((40, -98), (262, -30)):
+            px, py = xf([(cx_, cy_)], x, y, s, a)[0]
+            b.text((px, py), '100', 20 * s, 'Oswald', 'ink', 255, 'mm', -math.degrees(a))
+
+
+def lighter(b, x, y, s=1.0, ang=0.0, glint=1.0, engraving='S.C.', seed=371, open_u=0.0):
+    """engraved flip-top lighter: brushed chrome as mid-tone dots, the engraving catches the lamp."""
+    body = [(-36, -46), (36, -46), (40, -40), (40, 58), (34, 64), (-34, 64), (-40, 58), (-40, -40)]
+    lid = [(-38, -50), (38, -50), (40, -96), (34, -102), (-34, -102), (-40, -96)]
+    b.fill(xf([(px + 8, py + 10) for px, py in body], x, y, s, ang), 0, seed=seed)
+    b.fill(xf(body, x, y, s, ang), 170, seed=seed + 1, rough=.3, fg=True)
+    b.fill(xf([(-40, -40), (-12, -40), (-12, 64), (-34, 64), (-40, 58)], x, y, s, ang), 95, seed=seed + 2, rough=.3, fg=True)
+    L = xf(lid, x, y, s, ang - open_u * 1.4)
+    b.fill(L, 150, seed=seed + 3, rough=.3, fg=True)
+    b.stroke(xf(body + [body[0]], x, y, s, ang), 3 * s, seed + 4, taper=1, rough=.4)
+    b.stroke(L + [L[0]], 3 * s, seed + 5, taper=1, rough=.4)
+    hx, hy = xf([(26, 8)], x, y, s, ang)[0]
+    b.stroke([xf([(24, -38)], x, y, s, ang)[0], xf([(24, 56)], x, y, s, ang)[0]], 5 * s, seed + 6, 'fx', int(255 * glint), taper=.3, rough=0)
+    ex, ey = xf([(6, 14)], x, y, s, ang)[0]
+    b.text((ex + 1.5 * s, ey + 1.5 * s), engraving, 30 * s, 'Caveat', 'fx', int(200 * glint), 'mm', -math.degrees(ang))
+    b.text((ex, ey), engraving, 30 * s, 'Caveat', 'ink', 255, 'mm', -math.degrees(ang))
+    if glint > .5:
+        gx, gy = xf([(24, -30)], x, y, s, ang)[0]
+        b.glow(gx, gy, 60 * s, int(200 * glint))
+
+
+def revolver(b, x, y, s=1.0, ang=0.0, seed=381, L=(-1, -0.6), tone=0):
+    """.38 revolver, side view, muzzle to +x."""
+    parts = [[(40, -26), (300, -26), (300, -4), (40, -4)],                       # barrel
+             [(282, -26), (290, -40), (298, -26)],                               # front sight
+             [(60, -4), (232, -4), (232, 7), (60, 7)],                           # ejector rod
+             [(-62, -42), (52, -42), (58, 10), (12, 32), (-42, 36), (-70, 0)],     # frame
+             [(-60, -36), (-98, -68), (-86, -78), (-46, -46)],                     # hammer
+             [(-50, 24), (-18, 30), (-58, 172), (-130, 178), (-120, 150), (-82, 40)]]  # grip
+    for i, P in enumerate(parts):
+        Q = xf(P, x, y, s, ang)
+        b.fill(Q, tone, seed=seed + i)
+        b.rim(Q, L, 2.6 * s, seed + 10 + i, .3)
+    cyl = xf([(-30, -40), (46, -40), (46, 22), (-30, 22)], x, y, s, ang)
+    b.fill(cyl, 26, seed=seed + 20)
+    for k in range(3):
+        fx0 = -18 + k * 24
+        b.stroke(xf([(fx0, -34), (fx0, 16)], x, y, s, ang), 3 * s, seed + 21 + k, 'fx', 110, taper=.4)
+    b.stroke(xf([(-6, 30), (2, 66), (-40, 72), (-58, 42)], x, y, s, ang), 5 * s, seed + 30, taper=.8)        # guard
+    b.stroke(xf([(-14, 30), (-22, 52)], x, y, s, ang), 5 * s, seed + 31, taper=.5)                          # trigger
+    b.hatch(xf([(-56, 50), (-30, 46), (-64, 160), (-116, 164)], x, y, s, ang), 7 * s, 45, 1.2 * s, seed + 32, True, 'fx')
+    b.stroke(xf([(44, -22), (296, -22)], x, y, s, ang), 2.4 * s, seed + 33, 'fx', 200, taper=.3, rough=.2)  # barrel shine
+
+
+def cylinder(b, cx, cy, r, rot_=0.0, empty=(0,), seed=391, glow_empty=1.0, L=(-1, -1)):
+    """revolver cylinder, front view: six chambers; `empty` chamber indices are black holes ringed in the accent.
+    rot_ in radians (chamber 0 points up at rot_=0)."""
+    b.ell(cx + r * .06, cy + r * .08, r * 1.02, None, 0, 'tone', .4, seed)
+    b.ell(cx, cy, r, None, 30, 'tone', .4, seed + 1)
+    lit = [(cx + r * math.cos(a), cy + r * math.sin(a)) for a in np.linspace(math.pi * .75, math.pi * 1.75, 24)] + [(cx, cy)]
+    b.hatch(lit, r * .06, 45, 1.3, seed + 2, False, 'fx', .3)
+    for k in range(6):  # flutes between chambers
+        a = rot_ - math.pi / 2 + (k + .5) * math.pi / 3
+        fa, fb = cx + r * .86 * math.cos(a), cy + r * .86 * math.sin(a)
+        b.fill(rot(circle(fa, fb, r * .16, r * .09, 20), a, (fa, fb)), 8, 'tone', .3, seed + 10 + k)
+    for k in range(6):
+        a = rot_ - math.pi / 2 + k * math.pi / 3
+        hx, hy = cx + r * .56 * math.cos(a), cy + r * .56 * math.sin(a)
+        if k in empty:
+            b.ell(hx, hy, r * .19, None, 0, 'tone', .2, seed + 20 + k)
+            b.stroke(circle(hx, hy, r * .2, r * .2, 32), max(3, r * .035), seed + 30 + k, 'acc', closed=True, rough=.2)
+            if glow_empty:
+                b.glow(hx, hy, r * .5, int(110 * glow_empty))
+        else:
+            b.ell(hx, hy, r * .19, None, 205, 'tone', .2, seed + 20 + k, fg=True)
+            b.ell(hx, hy, r * .13, None, 150, 'tone', .2, seed + 40 + k, fg=True)
+            b.ell(hx, hy, r * .055, None, 235, 'tone', .2, seed + 50 + k, fg=True)
+            b.stroke(circle(hx, hy, r * .19, r * .19, 32), max(2, r * .02), seed + 60 + k, closed=True, rough=.3)
+            b.ell(hx - r * .06, hy - r * .06, r * .04, r * .025, 255, 'fx', .1, seed + 70 + k)
+    b.ell(cx, cy, r * .1, None, 190, 'tone', .2, seed + 80, fg=True)
+    b.stroke(circle(cx, cy, r * .1, r * .1, 24), 2.5, seed + 81, closed=True, rough=.2)
+    b.rim(circle(cx, cy, r, r, 64), L, max(3, r * .02), seed + 82, .2)
+
+
+def bloody_cuff(b, x, y, s=1.0, ang=0.0, stain=1.0, seed=401, L=(-1, -0.5)):
+    """coat sleeve + white shirt cuff with a blood stain (accent) and a cufflink; the hand comes out above."""
+    sl = xf([(-90, -40), (70, -64), (110, 260), (-130, 280)], x, y, s, ang)
+    b.fill(sl, 0, seed=seed)
+    b.rim(sl, L, 3 * s, seed + 1)
+    cf = xf([(-78, -46), (66, -66), (74, -6), (-70, 14)], x, y, s, ang)
+    b.fill(cf, 236, seed=seed + 2, rough=.4, fg=True)
+    b.stroke(cf + [cf[0]], 2.6 * s, seed + 3, taper=1)
+    lx, ly = xf([(44, -34)], x, y, s, ang)[0]
+    b.ell(lx, ly, 9 * s, 7 * s, 120, 'tone', .3, seed + 4, fg=True)
+    b.stroke(circle(lx, ly, 9 * s, 7 * s, 20), 2 * s, seed + 5, closed=True)
+    if stain > 0:
+        rng = np.random.default_rng(seed)
+        c = xf([(-20, -24)], x, y, s, ang)[0]
+        rr = 30 * s * stain
+        blob = [(c[0] + rr * (1 + .35 * rng.uniform(-1, 1)) * math.cos(a), c[1] + rr * .7 * (1 + .35 * rng.uniform(-1, 1)) * math.sin(a))
+                for a in np.linspace(0, 6.283, 16)]
+        b.fill(blob, 255, 'acc', 1.0, seed + 6)
+        b.spatter(c[0] + 40 * s, c[1] - 10 * s, int(7 * stain), 26 * s, seed + 7, 'acc', 3 * s)
+    hand(b, *xf([(-4, -90)], x, y, s, ang)[0], s * .9, ang + .1, 0, L, seed + 10, grip=False)
+
+
+def chalk_outline(b, x, y, s=1.0, ang=0.0, seed=411, val=230):
+    """a sprawled body outline in white chalk on a dark floor (head at -y)."""
+    strokes = [
+        circle(0, -230, 38, 44, 28),
+        [(-24, -190), (-60, -170), (-150, -230), (-176, -210), (-90, -140), (-62, -60), (-70, 60), (-120, 230), (-96, 244), (-30, 80)],
+        [(24, -190), (64, -168), (120, -96), (170, -40), (150, -20), (96, -80), (66, -60), (70, 60), (40, 250), (14, 246), (0, 90), (-30, 80)],
+    ]
+    for i, P in enumerate(strokes):
+        b.stroke(xf(P, x, y, s, ang), 5 * s, seed + i, 'fx', val, taper=.7, closed=(i == 0), rough=1.3)
+
+
+def evidence_tent(b, x, y, s=1.0, num='1', seed=421):
+    P = [(-40, 0), (40, 0), (30, -70), (-30, -70)]
+    b.fill(xf([(px + 10, py + 6) for px, py in P], x, y, s), 0, seed=seed)
+    b.fill(xf(P, x, y, s), 230, seed=seed + 1, rough=.3, fg=True)
+    b.stroke(xf(P + [P[0]], x, y, s), 2.4 * s, seed + 2, taper=1)
+    b.text((x, y - 34 * s), num, 40 * s, 'Oswald', 'ink')
+
+
+def orchid_neon(b, x, y, s=1.0, t=0.0, seed=431, words='BLUE ORCHID', flick=True):
+    """club sign: an orchid drawn in accent neon tube + the name in white neon, with a dying flicker."""
+    on = 1.0 if not flick else (1.0 if (math.sin(t * 19) + math.sin(t * 7.7)) > -1.1 else .25)
+    b.rect(x - 250 * s, y - 230 * s, x + 250 * s, y + 120 * s, 8, rough=.5, seed=seed)
+    b.stroke([(x - 250 * s, y - 230 * s), (x + 250 * s, y - 230 * s), (x + 250 * s, y + 120 * s), (x - 250 * s, y + 120 * s), (x - 250 * s, y - 230 * s)], SEC * s, seed + 1, taper=1)
+    for k in range(5):
+        a = -math.pi / 2 + k * 2 * math.pi / 5
+        px, py = x + 62 * s * math.cos(a), y - 110 * s + 62 * s * math.sin(a)
+        petal = circle(px, py, 34 * s, 22 * s, 24)
+        petal = rot(petal, a, (px, py))
+        b.stroke(petal, 4.5 * s, seed + 10 + k, 'acc', closed=True, rough=.2)
+    b.ell(x, y - 110 * s, 12 * s, None, 255, 'acc', .2, seed + 20)
+    b.glow(x, y - 110 * s, 220 * s, int(150 * on))
+    b.text((x, y + 40 * s), words, 62 * s, 'Anton', 'fx', int(255 * on))
+    b.glow(x, y + 40 * s, 300 * s, int(120 * on))
+
+
+def coat_rack(b, x, y, s=1.0, seed=441, L=(-1, -0.3), coat=True, hat=True):
+    """bentwood coat stand with Sam's trench + fedora: the same silhouette as the photo."""
+    b.stroke([(x, y), (x, y - 1100 * s)], HERO * 1.1 * s, seed, taper=.9)
+    for d in (-1, 1):
+        b.stroke([(x, y), (x + d * 110 * s, y + 30 * s)], SEC * 1.4 * s, seed + 1 + d, taper=.6)
+        b.stroke([(x, y - 1060 * s), (x + d * 70 * s, y - 1110 * s), (x + d * 90 * s, y - 1080 * s)], SEC * 1.2 * s, seed + 3 + d)
+    if coat:
+        C = xf([(-26, 0), (-104, 60), (-124, 360), (-96, 640), (96, 640), (124, 360), (104, 60), (26, 0)], x, y - 1060 * s, s)
+        b.fill(C, 0, seed=seed + 10)
+        b.rim(C, L, 3 * s, seed + 11)
+        b.stroke(xf([(-120, 330), (120, 320)], x, y - 1060 * s, s), 3 * s, seed + 12, 'fx', 120, rough=.6)   # belt
+        b.stroke(xf([(0, 10), (-30, 250), (-10, 620)], x, y - 1060 * s, s), 2.4 * s, seed + 13, 'fx', 90)
+    if hat:
+        fedora_hat(b, x - 6 * s, y - 885 * s, s * 1.05, .12, False, seed + 20, L)
+
+
+def frosted_door(b, x0, y0, x1, y1, t=0.0, lines=('SAM CALLOWAY', 'PRIVATE INVESTIGATIONS'), shadow=None, seed=451):
+    """office door with a frosted glass pane; `shadow` = (u 0..1, scale) draws Vera's silhouette walking away
+    behind the glass (u=0 close and big, u=1 gone)."""
+    b.rect(x0, y0, x1, y1, 26, rough=.4, seed=seed)
+    gx0, gy0, gx1, gy1 = x0 + (x1 - x0) * .1, y0 + (y1 - y0) * .06, x1 - (x1 - x0) * .1, y0 + (y1 - y0) * .5
+    b.rect(gx0, gy0, gx1, gy1, 178, rough=.3, seed=seed + 1, fg=True)
+    b.soft([(gx0, gy0), (gx1, gy0), (gx1, gy1), (gx0, gy1)], 110, 30)
+    if shadow:
+        u, sc = shadow
+        if u < 1:
+            k = sc * (1 - .55 * u)
+            vera_bust(b, (gx0 + gx1) / 2 + 40 * u, gy1 + 30 - 60 * u, k, t, 0, (1, 0), True, seed + 9, lips=False, veil=False, tone=int(70 + 110 * u))
+    b.stroke([(gx0, gy0), (gx1, gy0), (gx1, gy1), (gx0, gy1), (gx0, gy0)], SEC, seed + 2, taper=1)
+    cx = (gx0 + gx1) / 2
+    b.text((cx, gy0 + (gy1 - gy0) * .3), lines[0], (gx1 - gx0) * .1, 'Oswald', 'ink')
+    b.text((cx, gy0 + (gy1 - gy0) * .44), lines[1], (gx1 - gx0) * .055, 'Oswald', 'ink')
+    for k in range(4):  # lower panels
+        yy = gy1 + 40 + k * (y1 - gy1 - 60) / 4
+        b.stroke([(gx0, yy), (gx1, yy)], HATCH * 1.4, seed + 10 + k, 'fx', 70)
+    b.ell(x1 - (x1 - x0) * .12, (gy1 + y1) / 2, 14, None, 160, 'tone', .3, seed + 20, fg=True)
